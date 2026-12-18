@@ -1,3 +1,4 @@
+import { PublishWithClaude } from "@/components/PublishWithClaude";
 import { Coins, LockOpen, ChartBar, Rocket, ShieldCheck, Upload, Check, Users } from "@phosphor-icons/react/dist/ssr";
 
 const OFFER = [
@@ -35,6 +36,8 @@ export function DevelopersView() {
           <Upload weight="bold" className="h-5 w-5" /> Request developer access
         </a>
       </section>
+
+      <PublishWithClaude />
 
       <section>
         <h2 className="mb-4 font-display text-2xl font-bold">The deal</h2>

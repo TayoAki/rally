@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Catcher</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0e16; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #f3f5f9; gap: 12px; text-align: center; }
+  #ui h1 { margin: 0; font-size: clamp(28px, 6vw, 48px); }
+  #ui button { font: 600 18px system-ui; padding: 12px 28px; border-radius: 999px; border: 0; background: #ff5c4d; color: #fff; cursor: pointer; }
+  #ui p { margin: 0; opacity: .7; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui"><h1>Star Catcher</h1><p>Move the basket to catch stars. Miss 3 and it's over.</p><button id="go">Play</button></div>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d'), ui = document.getElementById('ui');
+let W, H, dpr, basket, stars, score, lives, running = false, last = 0, spawn = 0;
+function size() { dpr = devicePixelRatio || 1; W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
+addEventListener('resize', size); size();
+function start() {
+  basket = { x: W / 2, w: Math.max(70, W * 0.14) }; stars = []; score = 0; lives = 3; spawn = 0;
+  running = true; ui.style.display = 'none'; last = performance.now();
+  window.Rally && Rally.gameplayStart();
+  requestAnimationFrame(loop);
+}
+function end() {
+  running = false;
+  window.Rally && Rally.roundEnd(score);
+  const best = Math.max(score, (window.Rally && Rally.load('best', 0)) || 0);
+  window.Rally && Rally.save('best', best);
+  ui.innerHTML = '<h1>' + score + ' stars</h1><p>Best: ' + best + '</p><button id="go">Play again</button>';
+  ui.style.display = 'flex'; document.getElementById('go').onclick = start;
+}
+function move(px) { if (basket) basket.x = Math.max(basket.w / 2, Math.min(W - basket.w / 2, px)); }
+addEventListener('pointermove', e => move(e.clientX));
+addEventListener('pointerdown', e => move(e.clientX));
+addEventListener('keydown', e => { if (!basket) return; if (e.key === 'ArrowLeft') move(basket.x - 40); if (e.key === 'ArrowRight') move(basket.x + 40); });
+function loop(now) {
+  if (!running) return;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  spawn -= dt;
+  if (spawn <= 0) { stars.push({ x: 20 + Math.random() * (W - 40), y: -20, v: 140 + Math.random() * 120 + score * 4 }); spawn = Math.max(0.3, 0.9 - score * 0.02); }
+  x.fillStyle = '#0b0e16'; x.fillRect(0, 0, W, H);
+  const by = H - 50;
+  for (let i = stars.length - 1; i >= 0; i--) {
+    const s = stars[i]; s.y += s.v * dt;
+    x.fillStyle = '#ffc23d'; x.beginPath();
+    for (let k = 0; k < 10; k++) { const r = k % 2 ? 6 : 14, a = k * Math.PI / 5 - Math.PI / 2; x.lineTo(s.x + Math.cos(a) * r, s.y + Math.sin(a) * r); }
+    x.fill();
+    if (s.y > by - 10 && s.y < by + 14 && Math.abs(s.x - basket.x) < basket.w / 2) { stars.splice(i, 1); score++; }
+    else if (s.y > H + 20) { stars.splice(i, 1); if (--lives <= 0) return end(); }
+  }
+  x.fillStyle = '#2ed3b7'; x.fillRect(basket.x - basket.w / 2, by, basket.w, 14);
+  x.fillStyle = '#f3f5f9'; x.font = '700 22px system-ui'; x.fillText(score + '  ' + '♥'.repeat(lives), 16, 34);
+  requestAnimationFrame(loop);
+}
+document.getElementById('go').onclick = start;
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { GAMES, INTENTS, trendingTop } from "@/lib/catalog";
 import { Row } from "@/components/Row";
+import { CreatorRow } from "@/components/CreatorRow";
 import { ContinuePlaying } from "@/components/PlayerWidgets";
 import { Faq, GenresGrid, Hero, MosaicGrid, OriginalsBanner, TopTenAndSeason, TrendingSearches } from "@/components/HomeSections";
 
@@ -14,6 +15,7 @@ export function HomeView() {
       <TrendingSearches />
       <MosaicGrid games={mosaic} />
       <OriginalsBanner games={GAMES.filter((g) => g.original)} />
+      <CreatorRow />
       {INTENTS.map((it) => (
         <Row key={it.key} id={it.key} title={it.title} sub={it.sub} games={GAMES.filter(it.filter)} />
       ))}

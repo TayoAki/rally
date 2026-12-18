@@ -5,16 +5,16 @@ const OFFER = [
   { icon: Coins, title: "70% of ad revenue", body: "Published in writing, not negotiated in private. 80% of in-game purchase revenue." },
   { icon: LockOpen, title: "No exclusivity", body: "Ship on Rally and anywhere else. An optional 60-day launch window adds +10 points." },
   { icon: ChartBar, title: "Real player data", body: "Retention, session length and revenue per 1,000 sessions by country, benchmarked against your genre." },
-  { icon: Users, title: "A guaranteed test audience", body: "Every new game gets 20,000 sessions across categories before the ranking decides." },
-  { icon: Rocket, title: "Payouts from €50", body: "Monthly, with a dashboard that shows exactly what each game earned." },
+  { icon: Users, title: "Instant preview links", body: "Your game is playable the moment you publish. Share the link, then request a spot in the catalog." },
+  { icon: Rocket, title: "Payouts from €50", body: "Paid monthly once your share passes €50. Your share is your game's portion of ad impressions." },
   { icon: ShieldCheck, title: "Light SDK", body: "Ads, cloud saves, sign-in, leaderboards and room links. Adapters for Unity, Godot, Phaser and Construct." },
 ];
 
 const STEPS = [
   ["Upload your build", "HTML5 or WebGL zip, plus cover art and a short description."],
   ["Automated checks", "Load time, mobile support, crashes and ad placement are tested automatically."],
-  ["Test audience", "20,000 sessions spread across categories, with a report on D1, D7 and revenue."],
-  ["Full launch", "The ranking engine promotes games on revenue per player-day, so good games rise on their own."],
+  ["Preview link", "Your game is live at once as an unlisted preview you can share. Players earn XP and set scores."],
+  ["Catalog listing", "Request a listing. We review content and quality, then list it where players can find it."],
 ];
 
 const COHORT = [

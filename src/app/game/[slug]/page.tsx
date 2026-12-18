@@ -1,25 +1,30 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { GAMES, bySlug } from "@/lib/catalog";
+import { ORIGINAL_SLUGS, originalBase } from "@/lib/catalog";
+import { getCatalog } from "@/lib/api";
 import { GameView } from "@/views/GameView";
 
+export const revalidate = 30;
+
 export function generateStaticParams() {
-  return GAMES.map((g) => ({ slug: g.slug }));
+  return ORIGINAL_SLUGS.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const g = bySlug(slug);
+  const g = originalBase(slug);
   if (!g) return {};
   return {
-    title: `${g.title} — Play free online on Rally`,
+    title: `${g.title} — Play free online`,
     description: `${g.blurb} Play ${g.title} free in your browser on desktop, Chromebook or mobile. No download needed.`,
+    alternates: { canonical: g.href },
   };
 }
 
 export default async function GamePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const game = bySlug(slug);
+  const catalog = await getCatalog();
+  const game = catalog.find((g) => g.original && g.slug === slug);
   if (!game) notFound();
-  return <GameView game={game} />;
+  return <GameView game={game} catalog={catalog} />;
 }

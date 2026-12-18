@@ -3,7 +3,8 @@ import { timingSafeEqual } from "node:crypto";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { migrate } from "./db.js";
 import {
-  API_URL, SITE_URL, UserError, liveGames, publicGame, receiveUpload, recordEvent, reviewQueue, setStatus, stats, versionFile,
+  API_URL, SITE_URL, UserError, adminGames, adminOverview, catalog, contact, createExternal, gameDetail, liveGames, markMessage, messages,
+  payouts, publicGame, receiveUpload, recordEvent, reviewQueue, setFeatured, setStatus, versionFile, vote,
 } from "./games.js";
 import { createRallyMcp } from "./mcp.js";
 import { GUIDE, SDK_JS } from "./sdk.js";
@@ -17,7 +18,7 @@ app.set("trust proxy", true);
 const SITE_ORIGIN = new URL(SITE_URL).origin;
 const cors = (res: Response) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Headers", "content-type, authorization, mcp-session-id, mcp-protocol-version");
+  res.setHeader("Access-Control-Allow-Headers", "content-type, authorization, x-admin-token, mcp-session-id, mcp-protocol-version");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS");
 };
 app.use((req, res, next) => {
@@ -89,16 +90,24 @@ app.put("/upload/:token", limit(20, 60_000), express.raw({ type: () => true, lim
 });
 
 /* ---------- public catalog API (used by the Rally site) ---------- */
-app.get("/api/games", async (_req, res) => {
-  res.setHeader("Cache-Control", "public, max-age=30");
-  res.json({ games: await liveGames() });
-});
+const handle = (fn: (req: Request) => Promise<unknown>) => async (req: Request, res: Response) => {
+  try {
+    res.json(await fn(req));
+  } catch (e) {
+    if (e instanceof UserError) return res.status(400).json({ error: e.message });
+    console.error(e);
+    res.status(500).json({ error: "Something went wrong." });
+  }
+};
+app.get("/api/catalog", (_req, res, next) => { res.setHeader("Cache-Control", "public, max-age=30"); next(); }, handle(() => catalog()));
+app.get("/api/games", handle(async () => ({ games: await liveGames() })));
 app.get("/api/games/:id", async (req, res) => {
-  const g = await publicGame(String(req.params.id), true);
-  if (!g) return res.status(404).json({ error: "Game not found." });
-  const s = await stats(g.id);
-  res.json({ game: g, leaderboard: s.top_scores, plays: s.loads });
+  const d = await gameDetail(String(req.params.id));
+  if (!d) return res.status(404).json({ error: "Game not found." });
+  res.json(d);
 });
+app.post("/api/games/:id/vote", limit(60, 60_000), express.json({ limit: "2kb" }), handle((req) => vote(String(req.params.id), req.body?.voter, req.body?.value)));
+app.post("/api/contact", limit(5, 60_000), express.json({ limit: "16kb" }), handle((req) => contact(req.body ?? {})));
 app.post("/api/events", limit(600, 60_000), express.json({ type: () => true, limit: "4kb" }), async (req, res) => {
   try {
     await recordEvent(req.body ?? {});
@@ -108,8 +117,20 @@ app.post("/api/events", limit(600, 60_000), express.json({ type: () => true, lim
   res.status(204).end();
 });
 
+/* ---------- ads ---------- */
+const ADSENSE = (process.env.ADSENSE_CLIENT || "").trim(); // ca-pub-XXXXXXXXXXXXXXXX
+const ADS_TEST = process.env.ADSENSE_TEST === "on";
+app.get("/ads.txt", (_req, res) => {
+  const pub = ADSENSE.replace(/^ca-/, "");
+  res.type("text/plain").send(pub ? `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n` : "# Ads not configured yet\n");
+});
+const ADS_HEAD = ADSENSE
+  ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}" data-ad-frequency-hint="60s"${ADS_TEST ? ' data-adbreak-test="on"' : ""} crossorigin="anonymous"></script>` +
+    `<script>window.adsbygoogle=window.adsbygoogle||[];var adBreak=adConfig=function(o){adsbygoogle.push(o);};adConfig({preloadAdBreaks:"on",sound:"on"});window.RALLY_ADS=true;</script>`
+  : "";
+
 /* ---------- hosted game files ---------- */
-const SDK_TAG = `<script src="/sdk/rally-sdk.js"></script>`;
+const SDK_TAG = `${ADS_HEAD}<script src="/sdk/rally-sdk.js"></script>`;
 app.get(/^\/g\/([a-z0-9]{10})\/(\d+)\/(.*)$/, async (req, res) => {
   const [gameId, n, rest] = [req.params[0], Number(req.params[1]), req.params[2] || "index.html"];
   const path = rest.endsWith("/") || rest === "" ? `${rest}index.html` : rest;
@@ -129,7 +150,9 @@ app.get(/^\/g\/([a-z0-9]{10})\/(\d+)\/(.*)$/, async (req, res) => {
   } else {
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
   }
-  res.setHeader(
+  if (ADSENSE) {
+    res.setHeader("Content-Security-Policy", `frame-ancestors 'self' ${SITE_ORIGIN}; form-action 'none'`);
+  } else res.setHeader(
     "Content-Security-Policy",
     [
       "default-src 'self' data: blob:",
@@ -149,27 +172,34 @@ app.get(/^\/g\/([a-z0-9]{10})\/(\d+)\/(.*)$/, async (req, res) => {
   res.type(type).send(Buffer.from(body));
 });
 
-/* ---------- admin review queue ---------- */
+/* ---------- admin ---------- */
 const ADMIN = process.env.ADMIN_TOKEN || "";
 const isAdmin = (req: Request) => {
   const t = String(req.headers["x-admin-token"] || "");
   return !!ADMIN && t.length === ADMIN.length && timingSafeEqual(Buffer.from(t), Buffer.from(ADMIN));
 };
-app.get("/admin/queue", async (req, res) => {
+const admin = (fn: (req: Request) => Promise<unknown>) => async (req: Request, res: Response) => {
   if (!isAdmin(req)) return res.status(401).json({ error: "Unauthorized" });
-  res.json({ queue: await reviewQueue() });
-});
-app.post("/admin/games/:id/:action", express.json(), async (req, res) => {
-  if (!isAdmin(req)) return res.status(401).json({ error: "Unauthorized" });
+  return handle(fn)(req, res);
+};
+app.use("/admin", limit(300, 60_000), express.json({ limit: "64kb" }));
+app.get("/admin/overview", admin(async () => ({
+  ...(await adminOverview()),
+  config: { ads: !!ADSENSE, ads_test: ADS_TEST, storage: storageMode, site: SITE_URL, api: API_URL },
+})));
+app.get("/admin/queue", admin(async () => ({ queue: await reviewQueue() })));
+app.get("/admin/games", admin(async () => ({ games: await adminGames() })));
+app.post("/admin/games/:id/feature", admin((req) => setFeatured(String(req.params.id), !!req.body?.featured)));
+app.post("/admin/games/:id/:action", admin(async (req) => {
   const map = { approve: "live", reject: "rejected", unlist: "preview", remove: "removed" } as const;
   const status = map[String(req.params.action) as keyof typeof map];
-  if (!status) return res.status(400).json({ error: "action must be approve, reject, unlist or remove" });
-  try {
-    res.json(await setStatus(String(req.params.id), status, String(req.body?.note ?? "")));
-  } catch (e) {
-    res.status(400).json({ error: e instanceof Error ? e.message : "failed" });
-  }
-});
+  if (!status) throw new UserError("action must be approve, reject, unlist or remove");
+  return setStatus(String(req.params.id), status, String(req.body?.note ?? ""));
+}));
+app.post("/admin/external", admin((req) => createExternal(req.body ?? {})));
+app.get("/admin/messages", admin(async () => ({ messages: await messages() })));
+app.post("/admin/messages/:id/handled", admin((req) => markMessage(Number(req.params.id))));
+app.get("/admin/payouts", admin((req) => payouts(String(req.query.month || ""), Number(req.query.revenue || 0))));
 
 const port = Number(process.env.PORT || 8080);
 migrate()

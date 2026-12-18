@@ -1,18 +1,23 @@
 "use client";
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
-import { CreatorGameView } from "@/views/CreatorGameView";
+import { Suspense, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-function Inner() {
+/** Old preview links (/u/?g=<id>) forward to /play/<id>/. */
+function Redirect() {
   const params = useSearchParams();
-  return <CreatorGameView id={params.get("g")} />;
+  const router = useRouter();
+  useEffect(() => {
+    const g = params.get("g");
+    router.replace(g && /^[a-z0-9]{10}$/.test(g) ? `/play/${g}/` : "/");
+  }, [params, router]);
+  return <div className="aspect-video w-full animate-pulse rounded-[18px] border border-line bg-surface" />;
 }
 
-export default function CreatorGamePage() {
+export default function U() {
   return (
-    <Suspense fallback={<div className="aspect-video w-full animate-pulse rounded-[18px] border border-line bg-surface" />}>
-      <Inner />
+    <Suspense>
+      <Redirect />
     </Suspense>
   );
 }

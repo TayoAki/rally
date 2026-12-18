@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Game } from "@/lib/catalog";
+import { rating, type Game } from "@/lib/catalog";
 import { GameCard } from "./GameCard";
 
 type Sort = "popular" | "new" | "rating";
@@ -43,7 +43,11 @@ export function CategoryBrowser({ games }: { games: Game[] }) {
         (!saves || g.saves),
     );
     l = [...l].sort((a, b) =>
-      sort === "rating" ? b.rating - a.rating : sort === "new" ? Number(!!b.isNew) - Number(!!a.isNew) : b.likes - a.likes,
+      sort === "rating"
+        ? (rating(b) ?? 0) - (rating(a) ?? 0) || b.likes - a.likes
+        : sort === "new"
+          ? Date.parse(b.createdAt) - Date.parse(a.createdAt)
+          : b.plays7d - a.plays7d || b.plays - a.plays,
     );
     return l;
   }, [games, sort, len, mode, input, saves]);
@@ -96,7 +100,7 @@ export function CategoryBrowser({ games }: { games: Game[] }) {
             {list.map((g) => <GameCard key={g.slug} game={g} />)}
           </div>
         ) : (
-          <div className="rounded-[18px] border border-dashed border-line p-10 text-center text-muted">No games match these filters yet.</div>
+          <div className="rounded-[18px] border border-dashed border-line p-10 text-center text-muted">No games match these filters. Try removing one.</div>
         )}
       </div>
     </div>

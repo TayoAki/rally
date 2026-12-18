@@ -14,9 +14,14 @@ export const ICONS: Record<IconKey, typeof Planet> = {
 };
 
 /** Procedural cover art: gradient, dot pattern, oversized icon. No external images. */
-export function GameArt({ game, large = false }: { game: Game; large?: boolean }) {
+export function GameArt({ game, large = false }: { game: Pick<Game, "icon" | "colors" | "thumb" | "genre" | "title">; large?: boolean }) {
   const Icon = ICONS[game.icon];
   const [c1, c2] = game.colors;
+  if (game.thumb)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={game.thumb} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
+    );
   return (
     <div
       className="absolute inset-0 overflow-hidden transition-transform duration-300 group-hover:scale-[1.04]"

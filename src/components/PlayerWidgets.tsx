@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "@/components/AppLink";
 import { useEffect, useState } from "react";
 import { Fire, CheckCircle, Circle, Clock } from "@phosphor-icons/react/dist/ssr";
-import { bySlug, type Game } from "@/lib/catalog";
+import type { Game } from "@/lib/catalog";
 import { QUESTS, level, questProgress, streak, usePlayer } from "@/lib/store";
 import { Row } from "./Row";
 
@@ -71,9 +70,9 @@ export function DailyQuests() {
   );
 }
 
-export function ContinuePlaying() {
+export function ContinuePlaying({ catalog }: { catalog: Game[] }) {
   const p = usePlayer();
-  const games = p.recents.map(bySlug).filter(Boolean) as Game[];
+  const games = p.recents.map((s) => catalog.find((g) => g.slug === s)).filter(Boolean) as Game[];
   if (!games.length) return null;
   return <Row title="Continue playing" sub="Your progress is saved on this device" games={games} />;
 }

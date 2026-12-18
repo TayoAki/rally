@@ -1,30 +1,24 @@
 "use client";
 
-import Link, { PREVIEW, toHash } from "@/components/AppLink";
+import Link from "@/components/AppLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-  House, ClockCounterClockwise, Sparkle, TrendUp, ArrowsClockwise, GameController, Users, Trophy,
-  MagnifyingGlass, List, X, Fire, Timer, FloppyDisk, Code, Lightning,
+  House, ClockCounterClockwise, Sparkle, TrendUp, GameController, Trophy,
+  MagnifyingGlass, List, X, Fire, Code, Lightning,
 } from "@phosphor-icons/react/dist/ssr";
-import { GAMES, GENRES } from "@/lib/catalog";
+import { GENRES, type Game } from "@/lib/catalog";
 import { level, streak, usePlayer, useToast } from "@/lib/store";
+import { SITE_NAME } from "@/lib/site";
 import { ICONS } from "./GameArt";
 
 const MAIN = [
   { href: "/", label: "Home", icon: House },
   { href: "/me/", label: "Recently played", icon: ClockCounterClockwise },
-  { href: "/#new", label: "New", icon: Sparkle },
-  { href: "/#trending", label: "Trending", icon: TrendUp },
-  { href: "/#updated", label: "Updated", icon: ArrowsClockwise },
+  { href: "/#trending", label: "Popular", icon: TrendUp },
   { href: "/#originals", label: "Rally Originals", icon: GameController },
-  { href: "/#friends", label: "Multiplayer", icon: Users },
   { href: "/#season", label: "Leaderboards", icon: Trophy },
-];
-const INTENT = [
-  { href: "/#friends", label: "Play with friends", icon: Users },
-  { href: "/#ten", label: "10-minute games", icon: Timer },
-  { href: "/#saves", label: "Saves progress", icon: FloppyDisk },
+  { href: "/developers/", label: "Publish a game", icon: Sparkle },
 ];
 
 function Logo() {
@@ -35,14 +29,14 @@ function Logo() {
   );
 }
 
-function Search() {
+function Search({ catalog }: { catalog: Game[] }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return [];
-    return GAMES.filter((g) => `${g.title} ${g.genre} ${g.developer} ${g.multiplayer}`.toLowerCase().includes(s)).slice(0, 6);
-  }, [q]);
+    return catalog.filter((g) => `${g.title} ${g.genre} ${g.developer} ${g.multiplayer}`.toLowerCase().includes(s)).slice(0, 6);
+  }, [q, catalog]);
   return (
     <div className="relative w-full max-w-md">
       <MagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -51,7 +45,7 @@ function Search() {
         onChange={(e) => setQ(e.target.value)}
         onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
-        placeholder={`Search ${GAMES.length} games`}
+        placeholder={`Search ${catalog.length} games`}
         aria-label="Search games"
         className="h-10 w-full rounded-full border border-line bg-surface pl-9 pr-4 text-sm text-text placeholder:text-muted focus:border-teal/60 focus:outline-none"
       />
@@ -60,7 +54,7 @@ function Search() {
           {results.map((g) => {
             const Icon = ICONS[g.icon];
             return (
-              <Link key={g.slug} href={`/game/${g.slug}/`} className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-surface">
+              <Link key={g.slug} href={g.href} className="flex items-center gap-3 px-3 py-2 text-sm hover:bg-surface">
                 <span className="grid h-8 w-8 place-items-center rounded-lg" style={{ background: `linear-gradient(135deg, ${g.colors[0]}, ${g.colors[1]})` }}>
                   <Icon weight="duotone" className="h-4 w-4 text-white" />
                 </span>
@@ -93,19 +87,10 @@ function PlayerPills() {
   );
 }
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({ onNavigate, catalog }: { onNavigate?: () => void; catalog: Game[] }) {
   const path = usePathname();
-  const [hash, setHash] = useState("");
-  useEffect(() => {
-    const read = () => setHash(location.hash || "#home");
-    read();
-    addEventListener("hashchange", read);
-    return () => removeEventListener("hashchange", read);
-  }, []);
   const item = (href: string, label: string, Icon: typeof House) => {
-    const active = PREVIEW
-      ? toHash(href) === hash
-      : href === "/" ? path === "/" : path.startsWith(href.replace("/#", "/__"));
+    const active = href === "/" ? path === "/" : !href.includes("#") && path.startsWith(href);
     return (
       <Link
         key={label}
@@ -120,15 +105,17 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       </Link>
     );
   };
+  const genres = GENRES.filter((g) => catalog.some((x) => x.genre === g.key));
   return (
     <nav className="flex flex-col gap-0.5" aria-label="Main">
       {MAIN.map((m) => item(m.href, m.label, m.icon))}
-      <div className="my-3 h-px bg-line" />
-      <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted/80">Play by mood</div>
-      {INTENT.map((m) => item(m.href, m.label, m.icon))}
-      <div className="my-3 h-px bg-line" />
-      <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted/80">Genres</div>
-      {GENRES.map((g) => item(`/c/${g.key}/`, g.label, ICONS[g.icon]))}
+      {genres.length > 0 && (
+        <>
+          <div className="my-3 h-px bg-line" />
+          <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted/80">Genres</div>
+          {genres.map((g) => item(`/c/${g.key}/`, g.label, ICONS[g.icon]))}
+        </>
+      )}
     </nav>
   );
 }
@@ -149,7 +136,7 @@ function QuestToast() {
   );
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({ children, catalog }: { children: React.ReactNode; catalog: Game[] }) {
   const [drawer, setDrawer] = useState(false);
   return (
     <>
@@ -162,14 +149,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Logo />
           </div>
           <div className="flex flex-1 justify-center">
-            <Search />
+            <Search catalog={catalog} />
           </div>
           <PlayerPills />
           <Link href="/developers/" className="hidden items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold text-muted hover:bg-raised hover:text-text xl:inline-flex">
             <Code weight="bold" className="h-4 w-4" /> Developers
           </Link>
           <Link href="/me/" className="hidden h-10 items-center rounded-full bg-coral px-4 text-sm font-semibold text-white shadow-[0_0_0_1px_rgba(255,92,77,0.45)] transition hover:bg-coral-deep active:shadow-[0_0_0_2px_rgba(255,92,77,0.6)] sm:inline-flex">
-            Sign in to save
+            My profile
           </Link>
         </div>
       </header>
@@ -184,14 +171,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <NavLinks onNavigate={() => setDrawer(false)} />
+            <NavLinks catalog={catalog} onNavigate={() => setDrawer(false)} />
           </div>
         </div>
       )}
 
       <div className="mx-auto flex max-w-[1680px]">
         <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-[232px] shrink-0 overflow-y-auto border-r border-line px-3 py-4 lg:block no-scrollbar">
-          <NavLinks />
+          <NavLinks catalog={catalog} />
         </aside>
         <main className="min-w-0 flex-1 px-4 pb-16 pt-6 lg:px-6">{children}</main>
       </div>
@@ -202,13 +189,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Logo />
             <span>Free browser games with progress that follows you.</span>
           </div>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
+          <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
+            <Link href="/about/" className="hover:text-text">About</Link>
             <Link href="/developers/" className="hover:text-text">Developers</Link>
-            <span>Parents &amp; schools</span>
-            <span>Privacy</span>
-            <span>Terms</span>
-            <span>© 2026 Rally (prototype)</span>
-          </div>
+            <Link href="/contact/?topic=advertise" className="hover:text-text">Advertise</Link>
+            <Link href="/contact/" className="hover:text-text">Contact</Link>
+            <Link href="/privacy/" className="hover:text-text">Privacy</Link>
+            <Link href="/terms/" className="hover:text-text">Terms</Link>
+            <span>© {new Date().getFullYear()} {SITE_NAME}</span>
+          </nav>
         </div>
       </footer>
       <QuestToast />

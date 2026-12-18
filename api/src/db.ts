@@ -58,6 +58,28 @@ export async function migrate() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS events_game_idx ON events (game_id, created_at);
+    ALTER TABLE games ADD COLUMN IF NOT EXISTS source TEXT NOT NULL DEFAULT 'creator';
+    ALTER TABLE games ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT false;
+    ALTER TABLE games ADD COLUMN IF NOT EXISTS embed_url TEXT;
+    ALTER TABLE games ADD COLUMN IF NOT EXISTS thumb_url TEXT;
+    ALTER TABLE events ADD COLUMN IF NOT EXISTS player TEXT;
+    CREATE INDEX IF NOT EXISTS events_type_idx ON events (type, created_at);
+    CREATE TABLE IF NOT EXISTS votes (
+      game_id TEXT NOT NULL,
+      voter TEXT NOT NULL,
+      value SMALLINT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      PRIMARY KEY (game_id, voter)
+    );
+    CREATE TABLE IF NOT EXISTS messages (
+      id BIGSERIAL PRIMARY KEY,
+      topic TEXT NOT NULL,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL,
+      body TEXT NOT NULL,
+      handled BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
     CREATE TABLE IF NOT EXISTS uploads (
       token TEXT PRIMARY KEY,
       developer_id TEXT,

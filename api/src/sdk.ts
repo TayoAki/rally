@@ -5,14 +5,15 @@ export const SDK_JS = `/* Rally SDK v1 */
   var m = location.pathname.match(/^\\/g\\/([a-z0-9]+)\\//);
   var gameId = m ? m[1] : "unknown";
   var session = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  var started = false, startAt = 0, sent = 0;
+  var started = false, startAt = 0, sent = 0, player = null, lastAd = 0;
+  var ADS = !!window.RALLY_ADS && typeof window.adBreak === "function";
   function post(type, value) {
     try { if (window.parent !== window) window.parent.postMessage({ source: "rally-sdk", gameId: gameId, type: type, value: value }, "*"); } catch (e) {}
     if (sent++ > 300) return;
     try {
-      var body = JSON.stringify({ game_id: gameId, session: session, type: type, value: value == null ? null : Number(value) });
-      if (navigator.sendBeacon) navigator.sendBeacon("/api/events", new Blob([body], { type: "application/json" }));
-      else fetch("/api/events", { method: "POST", headers: { "content-type": "application/json" }, body: body, keepalive: true });
+      var body = JSON.stringify({ game_id: gameId, session: session, type: type, value: value == null ? null : Number(value), player: type === "round_end" ? player : null });
+      if (navigator.sendBeacon) navigator.sendBeacon("/api/events", new Blob([body], { type: "text/plain" }));
+      else fetch("/api/events", { method: "POST", headers: { "content-type": "text/plain" }, body: body, keepalive: true });
     } catch (e) {}
   }
   function ns(k) { return "rally:" + gameId + ":" + k; }
@@ -24,19 +25,37 @@ export const SDK_JS = `/* Rally SDK v1 */
     /** Call when play pauses (menu, game over screen). */
     gameplayStop: function () { if (!started) return; started = false; post("gameplay_stop", (Date.now() - startAt) / 1000); },
     /** Call once per finished round with the round's score. Players earn XP and the leaderboard updates. */
-    roundEnd: function (score) { post("round_end", Number(score) || 0); Rally.gameplayStop(); },
+    roundEnd: function (score) {
+      post("round_end", Number(score) || 0);
+      Rally.gameplayStop();
+      // Game over is a natural break: offer an interstitial (Google throttles frequency).
+      if (ADS && Date.now() - lastAd > 60000) {
+        try {
+          window.adBreak({ type: "next", name: "round-end",
+            beforeAd: function () { lastAd = Date.now(); post("ad_shown", 1); try { Rally.onPause(); } catch (e) {} },
+            afterAd: function () { try { Rally.onResume(); } catch (e) {} } });
+        } catch (e) {}
+      }
+    },
     /** Save and load small progress values (JSON-serialisable). */
     save: function (key, value) { try { localStorage.setItem(ns(key), JSON.stringify(value)); return true; } catch (e) { return false; } },
     load: function (key, fallback) { try { var v = localStorage.getItem(ns(key)); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
-    /** Rewarded ad: resolves true when the player earned the reward. Placeholder in v1 (no real ads yet). */
+    /** Rewarded ad: resolves true when the player earned the reward, false when no ad was available or it was skipped. */
     rewardedAd: function () {
       post("rewarded_request");
+      if (!ADS) return Promise.resolve(true); // ads not configured: grant the reward
       return new Promise(function (resolve) {
-        var d = document.createElement("div");
-        d.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgba(13,16,23,.92);color:#f3f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 16px system-ui,sans-serif;gap:8px");
-        d.innerHTML = "<div>Sponsored break</div><div style='font-weight:400;opacity:.7;font-size:13px'>Ad placeholder: your reward arrives in 2 seconds</div>";
-        document.body.appendChild(d);
-        setTimeout(function () { d.remove(); post("rewarded_complete"); resolve(true); }, 2000);
+        var done = false;
+        function finish(v) { if (!done) { done = true; resolve(v); } }
+        try {
+          window.adBreak({ type: "reward", name: "rewarded",
+            beforeAd: function () { try { Rally.onPause(); } catch (e) {} },
+            afterAd: function () { try { Rally.onResume(); } catch (e) {} },
+            beforeReward: function (showAdFn) { showAdFn(); },
+            adDismissed: function () { finish(false); },
+            adViewed: function () { post("ad_shown", 2); post("rewarded_complete"); finish(true); },
+            adBreakDone: function () { finish(false); } });
+        } catch (e) { finish(false); }
       });
     },
     /** Hooks the player page can trigger. */
@@ -47,6 +66,7 @@ export const SDK_JS = `/* Rally SDK v1 */
     var d = e.data || {};
     if (d.source !== "rally-player") return;
     if (d.type === "pause") Rally.onPause(); else if (d.type === "resume") Rally.onResume();
+    else if (d.type === "player" && typeof d.name === "string") player = d.name.slice(0, 20);
   });
   ["pointerdown", "keydown", "touchstart"].forEach(function (t) { window.addEventListener(t, function () { Rally.gameplayStart(); }, { once: true, capture: true }); });
   window.addEventListener("pagehide", function () { Rally.gameplayStop(); });
@@ -69,13 +89,19 @@ Rally hosts HTML5 games. A build is a set of files with index.html at the root. 
 \`\`\`js
 Rally.gameplayStart();          // real play begins (auto-called on first input if you forget)
 Rally.gameplayStop();           // paused / menu / game-over screen
-Rally.roundEnd(score);          // REQUIRED for XP and leaderboards: call once per finished round
+Rally.roundEnd(score);          // REQUIRED: call once per finished round (XP, leaderboards, and the game-over ad break that earns you money)
 Rally.save("progress", obj);    // persist small JSON values
 Rally.load("progress", {});     // read them back
-await Rally.rewardedAd();       // optional: resolves true when the reward is earned
+await Rally.rewardedAd();       // optional: true when the reward is earned (only offer rewards you clearly describe)
 Rally.onPause = () => {};       // the player page may pause your game
 \`\`\`
 Guard calls so the game also runs outside Rally: \`window.Rally && Rally.roundEnd(score)\`.
+
+## Money
+Rally shows Google ads at natural breaks (after Rally.roundEnd) and for rewarded ads. Creators earn 70% of the ad revenue their games generate, split by ad impressions. Never show your own ads or ad networks inside the game.
+
+## Thumbnail
+Add thumbnail.png (or .jpg/.webp), 512x384 or larger, at the root of the build. It becomes the game's card art.
 
 ## Publishing flow
 1. Build the game, then call validate_build with its files and fix every error.

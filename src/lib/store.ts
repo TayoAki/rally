@@ -3,6 +3,8 @@
 import { useSyncExternalStore } from "react";
 
 export interface PlayerState {
+  name: string;
+  voter: string;
   xp: number;
   days: string[]; // ISO dates with at least one round played
   recents: string[];
@@ -24,9 +26,12 @@ const KEY = "rally-player-v1";
 const today = () => new Date().toISOString().slice(0, 10);
 const daysAgo = (n: number) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 
+const newVoter = () => Array.from({ length: 16 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random() * 36)]).join("");
 const seed = (): PlayerState => ({
-  xp: 320,
-  days: [daysAgo(3), daysAgo(2), daysAgo(1)],
+  name: "",
+  voter: "",
+  xp: 0,
+  days: [],
   recents: [],
   liked: {},
   best: {},
@@ -48,6 +53,7 @@ function load(): PlayerState {
   } catch {
     state = seed();
   }
+  if (!state!.voter) state = { ...state!, voter: newVoter() };
   if (state!.questDay !== today()) {
     state = { ...state!, questDay: today(), played: [], originalRound: false, multiplayerVisit: false };
   }
@@ -153,6 +159,21 @@ export function rate(slug: string, v: 1 | -1) {
   const s = load();
   const liked = { ...s.liked };
   if (liked[slug] === v) delete liked[slug];
+  else liked[slug] = v;
+  save({ ...s, liked });
+}
+
+export function setName(name: string) {
+  const s = load();
+  const clean = name.replace(/[^A-Za-z0-9_.\- ]/g, "").trim().slice(0, 20);
+  save({ ...s, name: clean });
+  return clean;
+}
+
+export function setVote(slug: string, v: 1 | -1 | 0) {
+  const s = load();
+  const liked = { ...s.liked };
+  if (v === 0) delete liked[slug];
   else liked[slug] = v;
   save({ ...s, liked });
 }

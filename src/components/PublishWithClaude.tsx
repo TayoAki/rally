@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sparkle, Copy, Check } from "@phosphor-icons/react/dist/ssr";
-import { API_URL } from "@/lib/creators";
+import { API_URL } from "@/lib/site";
 
 const STEPS = [
   ["Connect Rally Publish", "Add the MCP server below to Claude as a custom connector, or to Claude Code with one command."],

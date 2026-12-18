@@ -116,7 +116,8 @@ export default function MergeStack({ onOver }: { onOver: (score: number) => void
           </button>
         </div>
       </div>
-      <div className="grid aspect-square h-[calc(100%-3rem)] max-h-[420px] max-w-full grid-cols-4 gap-2 rounded-2xl bg-surface p-2">
+      <div className="flex min-h-0 w-full flex-1 items-center justify-center" style={{ containerType: "size" }}>
+      <div className="grid aspect-square grid-cols-4 gap-2 rounded-2xl bg-surface p-2" style={{ width: "min(100cqw, 100cqh, 420px)" }}>
         {grid.flat().map((v, i) => (
           <div
             key={i}
@@ -126,6 +127,7 @@ export default function MergeStack({ onOver }: { onOver: (score: number) => void
             {v || ""}
           </div>
         ))}
+      </div>
       </div>
     </div>
   );

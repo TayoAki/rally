@@ -1,26 +1,70 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: #0d1017;
+  --color-surface: #151a24;
+  --color-raised: #1d2330;
+  --color-line: #2a3242;
+  --color-text: #f3f5f9;
+  --color-muted: #98a2b5;
+  --color-coral: #ff5c4d;
+  --color-coral-deep: #e8473a;
+  --color-teal: #2ed3b7;
+  --color-gold: #ffc23d;
+  --color-violet: #8b7cff;
+  --color-danger: #ff4d6a;
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(255, 92, 77, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 2px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hero-glow {
+  background:
+    radial-gradient(60% 80% at 15% 0%, rgba(255, 92, 77, 0.22) 0%, rgba(13, 16, 23, 0) 60%),
+    radial-gradient(50% 70% at 90% 10%, rgba(46, 211, 183, 0.16) 0%, rgba(13, 16, 23, 0) 60%);
+}
+
+@keyframes flame {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.15); opacity: 0.8; }
+}
+.flame-pulse {
+  animation: flame 1.6s ease-in-out infinite;
+}
+
+@keyframes toast-in {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.toast-in {
+  animation: toast-in 250ms ease-out both;
 }

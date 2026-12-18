@@ -56,7 +56,7 @@ export function GamePlayer({ game, recs }: { game: Game; recs: Game[] }) {
 
   return (
     <div>
-      <div ref={frame} className="relative aspect-video w-full overflow-hidden rounded-[18px] border border-line bg-black">
+      <div ref={frame} className="relative aspect-[4/5] w-full overflow-hidden rounded-[18px] sm:aspect-video border border-line bg-black">
         {phase === "playing" && Comp ? (
           <Comp key={round} onOver={onOver} />
         ) : (

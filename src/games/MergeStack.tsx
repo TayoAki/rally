@@ -92,7 +92,7 @@ export default function MergeStack({ onOver }: { onOver: (score: number) => void
 
   return (
     <div
-      className="flex h-full w-full touch-none select-none flex-col items-center justify-center gap-3 bg-[#0b0e16] p-4"
+      className="flex h-full w-full touch-none select-none flex-col items-center justify-center gap-3 bg-[#0b0e16] p-3"
       onPointerDown={(e) => (start.current = { x: e.clientX, y: e.clientY })}
       onPointerUp={(e) => {
         if (!start.current) return;
@@ -101,7 +101,7 @@ export default function MergeStack({ onOver }: { onOver: (score: number) => void
         start.current = null;
       }}
     >
-      <div className="flex w-full max-w-[min(70vh,420px)] items-center justify-between">
+      <div className="flex w-full max-w-[min(100%,420px)] items-center justify-between" style={{ maxWidth: "min(420px, calc(100% - 0px))" }}>
         <span className="font-display text-2xl font-bold">{score}</span>
         <div className="flex items-center gap-3">
           <span className="text-xs text-muted">Arrow keys or swipe</span>
@@ -116,11 +116,11 @@ export default function MergeStack({ onOver }: { onOver: (score: number) => void
           </button>
         </div>
       </div>
-      <div className="grid aspect-square w-full max-w-[min(70vh,420px)] grid-cols-4 gap-2 rounded-2xl bg-surface p-2">
+      <div className="grid aspect-square h-[calc(100%-3rem)] max-h-[420px] max-w-full grid-cols-4 gap-2 rounded-2xl bg-surface p-2">
         {grid.flat().map((v, i) => (
           <div
             key={i}
-            className="grid place-items-center rounded-xl font-display text-xl font-bold transition-colors sm:text-2xl"
+            className="grid place-items-center rounded-xl font-display text-lg font-bold transition-colors sm:text-2xl"
             style={{ background: v ? COLORS[v] ?? "#ff4d6a" : "#151a24", color: v >= 8 ? "#0d1017" : "#f3f5f9" }}
           >
             {v || ""}

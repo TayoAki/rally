@@ -6,6 +6,8 @@ import { GameCard } from "@/components/GameCard";
 import { Row } from "@/components/Row";
 import { Faq } from "@/components/HomeSections";
 import { AdSlot } from "@/components/AdSlot";
+import { PresentedBy, TournamentBanner } from "@/components/Sponsored";
+import { liveTournamentFor, sponsorFor, type Promos } from "@/lib/promos";
 
 const HOW: Record<string, string[]> = {
   orbit: ["Your ship circles the planet on one of two orbits.", "Tap, click or press Space to jump to the other orbit.", "Dodge the glowing meteor arcs. The ship speeds up the longer you last."],
@@ -14,7 +16,9 @@ const HOW: Record<string, string[]> = {
 };
 
 /** Page for a Rally Original (a game built into the site). */
-export function GameView({ game, catalog }: { game: Game; catalog: Game[] }) {
+export function GameView({ game, catalog, promos }: { game: Game; catalog: Game[]; promos: Promos }) {
+  const sponsor = sponsorFor(promos, game.statId);
+  const cup = liveTournamentFor(promos, game.statId);
   const recs = similar(catalog, game, 8);
   const stars = rating(game);
   const rank = trendingRank(catalog, game);
@@ -31,7 +35,9 @@ export function GameView({ game, catalog }: { game: Game; catalog: Game[] }) {
 
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         <div className="min-w-0 space-y-4">
+          {cup && <TournamentBanner promo={cup} placement="tournament_banner" />}
           <GamePlayer game={game} recs={[...new Set([...playable, ...recs])]} />
+          {sponsor && <PresentedBy promo={sponsor} />}
           <div className="flex flex-wrap gap-2 text-[13px]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-coral/40 bg-coral/10 px-3 py-1.5 font-semibold text-coral">
               <GameController weight="fill" className="h-4 w-4" /> Rally Original

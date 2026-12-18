@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "@/components/AppLink";
-import { getApiGame, getCatalog } from "@/lib/api";
+import { getApiGame, getCatalog, getPromos } from "@/lib/api";
+import { PresentedBy, TournamentBanner } from "@/components/Sponsored";
+import { liveTournamentFor, sponsorFor } from "@/lib/promos";
 import { similar, fromApi, genreLabel } from "@/lib/catalog";
 import { CreatorPlayer } from "@/components/CreatorPlayer";
 import { Row } from "@/components/Row";
@@ -25,8 +27,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function PlayPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [d, catalog] = await Promise.all([getApiGame(id), getCatalog()]);
+  const [d, catalog, promos] = await Promise.all([getApiGame(id), getCatalog(), getPromos()]);
   if (!d) notFound();
+  const sponsor = sponsorFor(promos, d.game.id);
+  const cup = liveTournamentFor(promos, d.game.id);
   const recs = similar(catalog, fromApi(d.game), 8);
   return (
     <div className="space-y-10">
@@ -36,7 +40,9 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
           <Link href={`/c/${d.game.genre}/`} className="hover:text-text">{genreLabel(d.game.genre)}</Link> /{" "}
           <span className="text-text">{d.game.title}</span>
         </nav>
+        {cup && <TournamentBanner promo={cup} placement="tournament_banner" />}
         <CreatorPlayer game={d.game} leaderboard={d.leaderboard} />
+        {sponsor && <PresentedBy promo={sponsor} />}
       </div>
       <AdSlot slot="game" />
       {recs.length > 0 && <Row title={`More games like ${d.game.title}`} games={recs} />}

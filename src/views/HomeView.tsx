@@ -2,9 +2,11 @@ import { INTENTS, newest, recentlyUpdated, trending, type Game } from "@/lib/cat
 import { Row } from "@/components/Row";
 import { AdSlot } from "@/components/AdSlot";
 import { ContinuePlaying } from "@/components/PlayerWidgets";
+import { BrandedFeature, TournamentBanner, Takeover } from "@/components/Sponsored";
+import type { Promos } from "@/lib/promos";
 import { Faq, GenresGrid, Hero, MosaicGrid, OriginalsBanner, PublishCta, TopTenAndSeason } from "@/components/HomeSections";
 
-export function HomeView({ games, season }: { games: Game[]; season: { player: string; points: number }[] }) {
+export function HomeView({ games, season, promos }: { games: Game[]; season: { player: string; points: number }[]; promos: Promos }) {
   const originals = games.filter((g) => g.original);
   const others = games.filter((g) => !g.original);
   const featured = others.filter((g) => g.featured);
@@ -13,12 +15,20 @@ export function HomeView({ games, season }: { games: Game[]; season: { player: s
   // Featured first, then most played, then the rest.
   const ordered = [...new Set([...featured, ...hot, ...others, ...originals])];
   const fresh = newest(games).slice(0, 12);
+  const byStat = new Map(games.map((g) => [g.statId, g]));
+  const branded = promos.branded.map((p) => ({ p, g: p.game_id ? byStat.get(p.game_id) : undefined })).filter((x) => x.g);
+  const tournaments = promos.tournaments.filter((t) => t.phase !== "ended").slice(0, 2);
+  // A takeover sold as exclusive keeps other ads off the home page while it runs.
+  const exclusive = !!promos.takeover?.exclusive;
   return (
     <div className="space-y-10">
+      {promos.takeover && <Takeover promo={promos.takeover} />}
       <Hero pick={pick} count={games.length} />
+      {tournaments.map((t) => <TournamentBanner key={t.id} promo={t} placement="tournament_banner" />)}
       <ContinuePlaying catalog={games} />
-      <MosaicGrid games={ordered} title={hot.length ? "Popular right now" : "Play now"} />
-      <AdSlot slot="home" />
+      <MosaicGrid games={ordered} title={hot.length ? "Popular right now" : "Play now"} sponsored={exclusive ? [] : promos.cards} />
+      {branded.map(({ p, g }) => <BrandedFeature key={p.id} promo={p} game={g!} />)}
+      {!exclusive && <AdSlot slot="home" />}
       <OriginalsBanner games={originals} />
       {INTENTS.map((it) => {
         const list = games.filter(it.filter);

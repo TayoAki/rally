@@ -1,4 +1,7 @@
 import Link from "@/components/AppLink";
+import { Fragment } from "react";
+import { SponsoredCard } from "./Sponsored";
+import type { Promo } from "@/lib/promos";
 import { Play, Users, Trophy, CaretDown, Sparkle } from "@phosphor-icons/react/dist/ssr";
 import { FAQ, GENRES, inGenre, trending, type Game } from "@/lib/catalog";
 import { GameCard } from "./GameCard";
@@ -35,14 +38,19 @@ export function Hero({ pick, count }: { pick: Game; count: number }) {
 }
 
 /** Featured layout when there are enough games; a plain grid otherwise. */
-export function MosaicGrid({ games, title = "Play now" }: { games: Game[]; title?: string }) {
+export function MosaicGrid({ games, title = "Play now", sponsored = [] }: { games: Game[]; title?: string; sponsored?: Promo[] }) {
   if (!games.length) return null;
+  const ads = sponsored.map((p) => <SponsoredCard key={p.id} promo={p} />);
   if (games.length < 8) {
     return (
       <section id="trending" className="scroll-mt-20">
         <h2 className="mb-3 font-display text-xl font-bold">{title}</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-          {games.map((g) => <GameCard key={g.slug} game={g} />)}
+          {games.slice(0, 1).map((g) => <GameCard key={g.slug} game={g} />)}
+          {ads[0]}
+          {games.slice(1, 4).map((g) => <GameCard key={g.slug} game={g} />)}
+          {ads[1]}
+          {games.slice(4).map((g) => <GameCard key={g.slug} game={g} />)}
         </div>
       </section>
     );
@@ -53,9 +61,12 @@ export function MosaicGrid({ games, title = "Play now" }: { games: Game[]; title
       <h2 className="mb-3 font-display text-xl font-bold">{title}</h2>
       <div className="grid grid-flow-dense grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-6">
         <GameCard game={a} size="lg" className="col-span-2 row-span-2" />
-        {rest.slice(0, 6).map((g) => <GameCard key={g.slug} game={g} />)}
+        {ads[0]}
+        {rest.slice(0, ads[0] ? 5 : 6).map((g) => <GameCard key={g.slug} game={g} />)}
         <GameCard game={b} size="lg" className="col-span-2 row-span-2 xl:col-start-5" />
-        {rest.slice(6, 22).map((g) => <GameCard key={g.slug} game={g} />)}
+        {rest.slice(ads[0] ? 5 : 6, 22).map((g, i) => (
+          <Fragment key={g.slug}>{i === 6 && ads[1]}<GameCard game={g} /></Fragment>
+        ))}
       </div>
     </section>
   );

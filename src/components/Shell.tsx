@@ -4,7 +4,7 @@ import Link from "@/components/AppLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-  House, ClockCounterClockwise, Sparkle, TrendUp, GameController, Trophy,
+  House, ClockCounterClockwise, Sparkle, TrendUp, GameController, Trophy, Medal,
   MagnifyingGlass, List, X, Fire, Code, Lightning,
 } from "@phosphor-icons/react/dist/ssr";
 import { GENRES, type Game } from "@/lib/catalog";
@@ -18,6 +18,7 @@ const MAIN = [
   { href: "/#trending", label: "Popular", icon: TrendUp },
   { href: "/#originals", label: "Rally Originals", icon: GameController },
   { href: "/#season", label: "Leaderboards", icon: Trophy },
+  { href: "/tournaments/", label: "Tournaments", icon: Medal },
   { href: "/developers/", label: "Publish a game", icon: Sparkle },
 ];
 
@@ -192,7 +193,7 @@ export function Shell({ children, catalog }: { children: React.ReactNode; catalo
           <nav className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
             <Link href="/about/" className="hover:text-text">About</Link>
             <Link href="/developers/" className="hover:text-text">Developers</Link>
-            <Link href="/contact/?topic=advertise" className="hover:text-text">Advertise</Link>
+            <Link href="/advertise/" className="hover:text-text">Advertise</Link>
             <Link href="/contact/" className="hover:text-text">Contact</Link>
             <Link href="/privacy/" className="hover:text-text">Privacy</Link>
             <Link href="/terms/" className="hover:text-text">Terms</Link>

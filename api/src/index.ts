@@ -6,6 +6,10 @@ import {
   API_URL, SITE_URL, UserError, adminGames, adminOverview, catalog, contact, createExternal, gameDetail, liveGames, markMessage, messages,
   payouts, publicGame, receiveUpload, recordEvent, reviewQueue, setFeatured, setStatus, versionFile, vote,
 } from "./games.js";
+import {
+  adminCampaigns, adminReport, entrants, joinTournament, mediaKit, promos, purgeOldEntrantEmails, readAsset, recordClick, recordView,
+  reportByToken, saveAsset, saveCampaign, setCampaignStatus, tournament,
+} from "./campaigns.js";
 import { createRallyMcp } from "./mcp.js";
 import { GUIDE, SDK_JS } from "./sdk.js";
 import { storageMode } from "./storage.js";
@@ -99,7 +103,10 @@ const handle = (fn: (req: Request) => Promise<unknown>) => async (req: Request, 
     res.status(500).json({ error: "Something went wrong." });
   }
 };
-app.get("/api/catalog", (_req, res, next) => { res.setHeader("Cache-Control", "public, max-age=30"); next(); }, handle(() => catalog()));
+app.get("/api/catalog", (_req, res, next) => { res.setHeader("Cache-Control", "public, max-age=30"); next(); }, handle(async () => {
+  const [c, p] = await Promise.all([catalog(), promos()]);
+  return { ...c, promos: p };
+}));
 app.get("/api/games", handle(async () => ({ games: await liveGames() })));
 app.get("/api/games/:id", async (req, res) => {
   const d = await gameDetail(String(req.params.id));
@@ -116,6 +123,50 @@ app.post("/api/events", limit(600, 60_000), express.json({ type: () => true, lim
   }
   res.status(204).end();
 });
+
+/* ---------- direct-sold campaigns ---------- */
+app.get("/api/promos", handle(() => promos()));
+app.post("/api/promos/:id/view", limit(600, 60_000), express.json({ type: () => true, limit: "1kb" }), async (req, res) => {
+  try {
+    await recordView(String(req.params.id), String(req.body?.placement ?? ""));
+  } catch (e) {
+    console.error("view", e);
+  }
+  res.status(204).end();
+});
+app.get("/go/:id", limit(120, 60_000), async (req, res) => {
+  try {
+    const to = await recordClick(String(req.params.id), String(req.query.p ?? ""));
+    if (!to) return res.redirect(302, SITE_URL);
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Referrer-Policy", "origin");
+    res.redirect(302, to);
+  } catch {
+    res.redirect(302, SITE_URL);
+  }
+});
+app.get("/api/tournaments/:slug", async (req, res) => {
+  const t = await tournament(String(req.params.slug), String(req.query.pid ?? "")).catch(() => null);
+  if (!t) return res.status(404).json({ error: "Tournament not found." });
+  res.json(t);
+});
+app.post("/api/tournaments/:slug/join", limit(10, 60_000), express.json({ limit: "2kb" }), handle((req) => joinTournament(String(req.params.slug), req.body ?? {})));
+app.get("/api/report/:token", async (req, res) => {
+  const r = await reportByToken(String(req.params.token)).catch(() => null);
+  if (!r) return res.status(404).json({ error: "Report not found." });
+  res.setHeader("Cache-Control", "no-store");
+  res.json(r);
+});
+app.get("/api/media-kit", (_req, res, next) => { res.setHeader("Cache-Control", "public, max-age=300"); next(); }, handle(() => mediaKit()));
+app.get("/assets/:name", async (req, res) => {
+  const a = await readAsset(String(req.params.name)).catch(() => null);
+  if (!a) return res.status(404).end();
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  res.type(a.type).send(Buffer.from(a.body));
+});
+setInterval(() => purgeOldEntrantEmails().catch((e) => console.error("purge", e)), 6 * 60 * 60 * 1000).unref();
 
 /* ---------- ads ---------- */
 const ADSENSE = (process.env.ADSENSE_CLIENT || "").trim(); // ca-pub-XXXXXXXXXXXXXXXX
@@ -182,7 +233,21 @@ const admin = (fn: (req: Request) => Promise<unknown>) => async (req: Request, r
   if (!isAdmin(req)) return res.status(401).json({ error: "Unauthorized" });
   return handle(fn)(req, res);
 };
+app.post("/admin/assets", limit(60, 60_000), express.raw({ type: () => true, limit: "6mb" }), async (req, res) => {
+  if (!isAdmin(req)) return res.status(401).json({ error: "Unauthorized" });
+  try {
+    res.json(await saveAsset(new Uint8Array(req.body as Buffer), API_URL));
+  } catch (e) {
+    res.status(e instanceof UserError ? 400 : 500).json({ error: e instanceof UserError ? e.message : "Upload failed." });
+  }
+});
 app.use("/admin", limit(300, 60_000), express.json({ limit: "64kb" }));
+app.get("/admin/campaigns", admin(async () => ({ campaigns: await adminCampaigns() })));
+app.post("/admin/campaigns", admin((req) => saveCampaign(req.body ?? {})));
+app.post("/admin/campaigns/:id", admin((req) => saveCampaign(req.body ?? {}, String(req.params.id))));
+app.post("/admin/campaigns/:id/status", admin((req) => setCampaignStatus(String(req.params.id), String(req.body?.status ?? ""))));
+app.get("/admin/campaigns/:id/report", admin((req) => adminReport(String(req.params.id))));
+app.get("/admin/campaigns/:id/entrants", admin((req) => entrants(String(req.params.id))));
 app.get("/admin/overview", admin(async () => ({
   ...(await adminOverview()),
   config: { ads: !!ADSENSE, ads_test: ADS_TEST, storage: storageMode, site: SITE_URL, api: API_URL },

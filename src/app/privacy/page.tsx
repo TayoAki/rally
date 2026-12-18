@@ -51,6 +51,17 @@ export default function Privacy() {
         governed by their own privacy policies.
       </p>
 
+      <h2>Tournaments and sponsors</h2>
+      <p>
+        When you enter a tournament we collect the player name you choose (shown publicly on that tournament&apos;s leaderboard with your scores) and your email
+        address, which we use only to contact you if you win. We don&apos;t sell entrant emails or give them to sponsors, except what&apos;s needed to deliver a
+        prize you accept. Entrant emails are deleted 90 days after the tournament ends.
+      </p>
+      <p>
+        Sponsored placements are always labelled. We count how often they are seen and clicked to report totals to the sponsor; these counts are not linked
+        to you. Clicking a sponsored link takes you to the sponsor&apos;s own site, which has its own privacy policy.
+      </p>
+
       <h2>Children</h2>
       <p>
         {SITE_NAME} is a general-audience site and is not directed to children under 13. We do not knowingly collect personal information from children under 13.
@@ -58,7 +69,7 @@ export default function Privacy() {
       </p>
 
       <h2>How long we keep data</h2>
-      <p>Gameplay events are kept for up to 24 months for statistics and creator payouts. Contact messages are kept for as long as needed to handle your request.</p>
+      <p>Gameplay events are kept for up to 24 months for statistics and creator payouts. Contact messages are kept for as long as needed to handle your request. Tournament entrant emails are deleted 90 days after the tournament ends.</p>
 
       <h2>Your rights</h2>
       <p>

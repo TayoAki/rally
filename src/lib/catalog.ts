@@ -81,7 +81,7 @@ export interface ApiGame {
   likes: number; dislikes: number; plays_7d: number; plays: number; created_at: string; updated_at: string;
 }
 export interface StatBlock { plays_7d: number; plays: number; likes: number; dislikes: number }
-export interface CatalogData { games: ApiGame[]; originals: Record<string, StatBlock>; season: { player: string; points: number }[] }
+export interface CatalogData { games: ApiGame[]; originals: Record<string, StatBlock>; season: { player: string; points: number }[]; promos?: import("./promos").Promos }
 
 export function colorsFor(id: string): [string, string] {
   let h = 0;

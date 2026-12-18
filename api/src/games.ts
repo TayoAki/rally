@@ -11,7 +11,7 @@ export type Genre = (typeof GENRES)[number];
 export const API_URL = (process.env.PUBLIC_API_URL || "http://localhost:8080").replace(/\/$/, "");
 export const SITE_URL = (process.env.PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
-const id = (n = 10) => {
+export const id = (n = 10) => {
   const a = "abcdefghijkmnpqrstuvwxyz23456789";
   return [...randomBytes(n)].map((b) => a[b % a.length]).join("");
 };
@@ -280,15 +280,16 @@ export async function setStatus(gameId: string, status: "live" | "rejected" | "p
 }
 
 export const GAME_ID_RE = /^([a-z0-9]{10}|o-[a-z0-9-]{2,30})$/;
-export async function recordEvent(e: { game_id?: unknown; session?: unknown; type?: unknown; value?: unknown; player?: unknown }) {
+export async function recordEvent(e: { game_id?: unknown; session?: unknown; type?: unknown; value?: unknown; player?: unknown; pid?: unknown }) {
   const types = ["loaded", "gameplay_start", "gameplay_stop", "round_end", "rewarded_request", "rewarded_complete", "ad_shown", "play_click"];
   if (typeof e.game_id !== "string" || !GAME_ID_RE.test(e.game_id)) return;
   if (typeof e.session !== "string" || e.session.length > 64) return;
   if (typeof e.type !== "string" || !types.includes(e.type)) return;
   const v = e.value == null ? null : Number(e.value);
   const player = typeof e.player === "string" && /^[A-Za-z0-9_.\- ]{2,20}$/.test(e.player.trim()) ? e.player.trim() : null;
-  await q(`INSERT INTO events (game_id, session, type, value, player) VALUES ($1,$2,$3,$4,$5)`, [
-    e.game_id, e.session, e.type, Number.isFinite(v) ? v : null, player,
+  const pid = typeof e.pid === "string" && /^[a-z0-9]{8,32}$/.test(e.pid) ? e.pid : null;
+  await q(`INSERT INTO events (game_id, session, type, value, player, pid) VALUES ($1,$2,$3,$4,$5,$6)`, [
+    e.game_id, e.session, e.type, Number.isFinite(v) ? v : null, player, pid,
   ]);
 }
 

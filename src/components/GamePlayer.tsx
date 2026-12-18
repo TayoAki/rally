@@ -38,12 +38,12 @@ export function GamePlayer({ game, recs }: { game: Game; recs: Game[] }) {
   const onOver = useCallback(
     (score: number) => {
       const xp = finishRound(game.slug, score, !!game.original);
-      track(game.statId, "round_end", score, p.name || null);
+      track(game.statId, "round_end", score, p.name || null, p.voter || null);
       setResult({ score, xp });
       setPhase("over");
       adBreakNext("game-over", game.statId);
     },
-    [game.slug, game.original, game.statId, p.name],
+    [game.slug, game.original, game.statId, p.name, p.voter],
   );
 
   const start = () => {

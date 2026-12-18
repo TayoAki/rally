@@ -40,9 +40,9 @@ export function CreatorPlayer({ game, leaderboard }: { game: ApiGame; leaderboar
     }
   };
   const sendName = () => {
-    if (!p.name || game.external) return;
+    if (game.external) return;
     try {
-      iframe.current?.contentWindow?.postMessage({ source: "rally-player", type: "player", name: p.name }, origin);
+      iframe.current?.contentWindow?.postMessage({ source: "rally-player", type: "player", name: p.name || null, pid: p.voter || null }, origin);
     } catch {
       /* ignore */
     }

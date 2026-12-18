@@ -32,6 +32,12 @@ export default function Terms() {
         <li>We may unlist or remove any game at our discretion, including after a complaint.</li>
       </ul>
 
+      <h2>Sponsored content and tournaments</h2>
+      <p>
+        Some placements, games and tournaments are paid for by sponsors and are labelled &ldquo;Sponsored&rdquo; or &ldquo;Presented by&rdquo;. Links to sponsors take you to their own
+        sites, which we don&apos;t control. Each tournament has official rules on its page; if they conflict with these terms, the tournament&apos;s rules apply to that tournament.
+      </p>
+
       <h2>Copyright complaints</h2>
       <p>
         If you believe content on {SITE_NAME} infringes your copyright, send us the details (the work, the page, and your contact information) through the{" "}

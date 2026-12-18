@@ -4,22 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle, WarningCircle, SignOut, ArrowSquareOut, Star } from "@phosphor-icons/react/dist/ssr";
 import { API_URL, ADS_ON, AD_SLOTS, SITE_URL } from "@/lib/site";
 import { GENRES, type ApiGame } from "@/lib/catalog";
+import { CampaignsTab } from "./Campaigns";
+import { api, btn, card } from "./shared";
 
-type Tab = "overview" | "review" | "games" | "add" | "inbox" | "payouts";
+type Tab = "overview" | "review" | "games" | "add" | "campaigns" | "inbox" | "payouts";
 const TOKEN_KEY = "rally-admin-token";
 
-async function api<T>(token: string, path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: { "content-type": "application/json", "x-admin-token": token, ...(init?.headers || {}) },
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || `Request failed (${r.status})`);
-  return d as T;
-}
-
-const btn = "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition disabled:opacity-50";
-const card = "rounded-[18px] border border-line bg-surface p-5";
 
 function Login({ onToken }: { onToken: (t: string) => void }) {
   const [t, setT] = useState("");
@@ -85,9 +75,9 @@ function OverviewTab({ token }: { token: string }) {
         <h2 className="font-display text-lg font-bold">Plays per day, last 14 days</h2>
         <div className="mt-4 flex h-40 items-end gap-1.5">
           {o.daily.map((d) => (
-            <div key={d.day} className="flex flex-1 flex-col items-center gap-1" title={`${d.day}: ${d.plays}`}>
+            <div key={d.day} className="flex h-full max-w-[56px] flex-1 flex-col items-center gap-1" title={`${d.day}: ${d.plays}`}>
               <span className="text-[10px] text-muted">{d.plays || ""}</span>
-              <div className="w-full rounded-t bg-teal/80" style={{ height: `${Math.max(2, (d.plays / max) * 100)}%` }} />
+              <div className="flex w-full flex-1 items-end"><div className="w-full rounded-t bg-teal/80" style={{ height: `${Math.max(2, (d.plays / max) * 100)}%` }} /></div>
               <span className="text-[10px] text-muted">{d.day.slice(8)}</span>
             </div>
           ))}
@@ -317,7 +307,7 @@ export default function Admin() {
   }, []);
   if (!API_URL) return <div className={card}>NEXT_PUBLIC_API_URL is not set.</div>;
   if (!token) return <Login onToken={setToken} />;
-  const tabs: [Tab, string][] = [["overview", "Overview"], ["review", "Review queue"], ["games", "Games"], ["add", "Add partner game"], ["inbox", "Inbox"], ["payouts", "Payouts"]];
+  const tabs: [Tab, string][] = [["overview", "Overview"], ["review", "Review queue"], ["games", "Games"], ["add", "Add partner game"], ["campaigns", "Campaigns"], ["inbox", "Inbox"], ["payouts", "Payouts"]];
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2">
@@ -335,6 +325,7 @@ export default function Admin() {
       {tab === "review" && <ReviewTab token={token} />}
       {tab === "games" && <GamesTab token={token} />}
       {tab === "add" && <AddTab token={token} />}
+      {tab === "campaigns" && <CampaignsTab token={token} />}
       {tab === "inbox" && <InboxTab token={token} />}
       {tab === "payouts" && <PayoutsTab token={token} />}
     </div>

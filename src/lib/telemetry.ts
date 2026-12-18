@@ -17,9 +17,9 @@ function session() {
 }
 
 /** Report a play event to the Rally API (plays, scores, ad impressions). Fire-and-forget. */
-export function track(gameId: string, type: string, value?: number | null, player?: string | null) {
+export function track(gameId: string, type: string, value?: number | null, player?: string | null, pid?: string | null) {
   if (!API_URL) return;
-  const body = JSON.stringify({ game_id: gameId, session: session(), type, value: value ?? null, player: player ?? null });
+  const body = JSON.stringify({ game_id: gameId, session: session(), type, value: value ?? null, player: player ?? null, pid: pid ?? null });
   try {
     if (navigator.sendBeacon) navigator.sendBeacon(`${API_URL}/api/events`, new Blob([body], { type: "text/plain" }));
     else fetch(`${API_URL}/api/events`, { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true });
@@ -60,5 +60,24 @@ export function adBreakNext(name: string, statId: string) {
     w.adBreak({ type: "next", name, beforeAd: () => track(statId, "ad_shown", 1) });
   } catch {
     /* ignore */
+  }
+}
+
+/** Count a sponsored placement as seen, once per page session. */
+export function trackPromoView(id: string, placement: string) {
+  if (!API_URL) return;
+  const k = `rally-pv:${id}:${placement}:${location.pathname}`;
+  try {
+    if (sessionStorage.getItem(k)) return;
+    sessionStorage.setItem(k, "1");
+  } catch {
+    /* private mode: still count */
+  }
+  const body = JSON.stringify({ placement });
+  try {
+    if (navigator.sendBeacon) navigator.sendBeacon(`${API_URL}/api/promos/${id}/view`, new Blob([body], { type: "text/plain" }));
+    else fetch(`${API_URL}/api/promos/${id}/view`, { method: "POST", headers: { "content-type": "text/plain" }, body, keepalive: true });
+  } catch {
+    /* offline */
   }
 }

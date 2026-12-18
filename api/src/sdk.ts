@@ -5,13 +5,13 @@ export const SDK_JS = `/* Rally SDK v1 */
   var m = location.pathname.match(/^\\/g\\/([a-z0-9]+)\\//);
   var gameId = m ? m[1] : "unknown";
   var session = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  var started = false, startAt = 0, sent = 0, player = null, lastAd = 0;
+  var started = false, startAt = 0, sent = 0, player = null, pid = null, lastAd = 0;
   var ADS = !!window.RALLY_ADS && typeof window.adBreak === "function";
   function post(type, value) {
     try { if (window.parent !== window) window.parent.postMessage({ source: "rally-sdk", gameId: gameId, type: type, value: value }, "*"); } catch (e) {}
     if (sent++ > 300) return;
     try {
-      var body = JSON.stringify({ game_id: gameId, session: session, type: type, value: value == null ? null : Number(value), player: type === "round_end" ? player : null });
+      var body = JSON.stringify({ game_id: gameId, session: session, type: type, value: value == null ? null : Number(value), player: type === "round_end" ? player : null, pid: type === "round_end" ? pid : null });
       if (navigator.sendBeacon) navigator.sendBeacon("/api/events", new Blob([body], { type: "text/plain" }));
       else fetch("/api/events", { method: "POST", headers: { "content-type": "text/plain" }, body: body, keepalive: true });
     } catch (e) {}
@@ -64,9 +64,12 @@ export const SDK_JS = `/* Rally SDK v1 */
   window.Rally = Rally;
   window.addEventListener("message", function (e) {
     var d = e.data || {};
-    if (d.source !== "rally-player") return;
+    if (d.source !== "rally-player" || e.source !== window.parent) return;
     if (d.type === "pause") Rally.onPause(); else if (d.type === "resume") Rally.onResume();
-    else if (d.type === "player" && typeof d.name === "string") player = d.name.slice(0, 20);
+    else if (d.type === "player") {
+      if (typeof d.name === "string") player = d.name.slice(0, 20);
+      if (typeof d.pid === "string" && /^[a-z0-9]{8,32}$/.test(d.pid)) pid = d.pid;
+    }
   });
   ["pointerdown", "keydown", "touchstart"].forEach(function (t) { window.addEventListener(t, function () { Rally.gameplayStart(); }, { once: true, capture: true }); });
   window.addEventListener("pagehide", function () { Rally.gameplayStop(); });

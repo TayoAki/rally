@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ORIGINAL_SLUGS, originalBase } from "@/lib/catalog";
-import { getCatalog } from "@/lib/api";
+import { getCatalog, getPromos } from "@/lib/api";
 import { GameView } from "@/views/GameView";
 
 export const revalidate = 30;
@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function GamePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const catalog = await getCatalog();
+  const [catalog, promos] = await Promise.all([getCatalog(), getPromos()]);
   const game = catalog.find((g) => g.original && g.slug === slug);
   if (!game) notFound();
-  return <GameView game={game} catalog={catalog} />;
+  return <GameView game={game} catalog={catalog} promos={promos} />;
 }

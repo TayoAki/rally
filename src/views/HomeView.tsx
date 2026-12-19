@@ -7,7 +7,10 @@ import type { Promos } from "@/lib/promos";
 import { Faq, GenresGrid, Hero, MosaicGrid, OriginalsBanner, PublishCta, TopTenAndSeason } from "@/components/HomeSections";
 
 export function HomeView({ games, season, promos }: { games: Game[]; season: { player: string; points: number }[]; promos: Promos }) {
-  const originals = games.filter((g) => g.original);
+  // Originals: most played first, then a daily rotation so the home page changes from day to day.
+  const day = Math.floor(Date.now() / 864e5);
+  const spin = (slug: string) => { let h = day; for (const ch of slug) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+  const originals = games.filter((g) => g.original).sort((a, b) => b.plays7d - a.plays7d || spin(a.slug) - spin(b.slug));
   const others = games.filter((g) => !g.original);
   const featured = others.filter((g) => g.featured);
   const hot = trending(games);
@@ -29,7 +32,8 @@ export function HomeView({ games, season, promos }: { games: Game[]; season: { p
       <MosaicGrid games={ordered} title={hot.length ? "Popular right now" : "Play now"} sponsored={exclusive ? [] : promos.cards} />
       {branded.map(({ p, g }) => <BrandedFeature key={p.id} promo={p} game={g!} />)}
       {!exclusive && <AdSlot slot="home" />}
-      <OriginalsBanner games={originals} />
+      <OriginalsBanner games={originals.slice(0, 3)} />
+      {originals.length > 3 && <Row id="originals-all" title="More Rally Originals" sub={`${originals.length} games made in-house`} games={originals.slice(3, 40)} />}
       {INTENTS.map((it) => {
         const list = games.filter(it.filter);
         return list.length >= 4 ? <Row key={it.key} id={it.key} title={it.title} sub={it.sub} games={list} /> : null;

@@ -371,12 +371,12 @@
     if (!down) return G && G.key && K.state === "play" && !K.paused ? G.key(k, false, e) : undefined;
     if (e.repeat && !G.keyRepeat) return;
     if (K.paused) { K.paused = false; return; }
-    if (k === "m") { K.muted = !K.muted; K.save("muted", K.muted); if (master) master.gain.value = K.muted ? 0 : 0.6; }
+    if (k === "m" && !G.typing) { K.muted = !K.muted; K.save("muted", K.muted); if (master) master.gain.value = K.muted ? 0 : 0.6; }
     if (K.state === "title" && (k === "enter" || k === " ")) { begin(G.modes && G.modes.length ? G.modes[0].id : null); return; }
     if (K.state === "over" && (k === "enter" || k === " ")) { begin(K.mode); return; }
     if (K.state === "continue" && k === "enter") { tryContinue(); return; }
     if (K.state === "continue" && k === "escape") { finish(); return; }
-    if (K.state === "play" && k === "p") { K.paused = true; return; }
+    if (K.state === "play" && k === "p" && !G.typing) { K.paused = true; return; }
     if (K.state === "play" && G.key) G.key(k, true, e);
   }
   function toTitle() {

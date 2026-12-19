@@ -186,7 +186,7 @@ export const GAMES = [
     [["car", "64x112", "Player car, top-down, facing UP."], ["traffic-1", "64x112", "Traffic car, top-down, facing UP."], ["traffic-2", "72x140", "Van or truck, top-down, facing UP."], ["road", "540x720", "Road, top-down, tileable vertically, 4 lanes."]]),
   g("turbo-road", "Turbo Road", "racing", [800, 500], 4,
     "Retro into-the-screen racing. Hug the curves, overtake rivals and beat the checkpoint timer to keep going.",
-    "Up/W to accelerate, left/right to steer. On touch: hold the left or right side to steer; the car accelerates automatically.",
+    "Your car accelerates by itself. Steer with left/right or hold the left or right side of the screen; Down/S brakes.",
     [["car", "160x80", "Player car, seen from behind."], ["rival", "160x80", "Rival car, seen from behind, tintable."], ["sky", "800x250", "Sky and distant mountains strip."]]),
   g("circuit-rush", "Circuit Rush", "racing", [800, 600], 4,
     "Top-down racing on a twisting circuit against three computer drivers. Three laps; brake into the corners and take the racing line.",

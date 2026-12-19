@@ -28,7 +28,7 @@
     var p = make(s.level); s.n = p.n; s.pairs = p.pairs; s.paths = p.pairs.map(function () { return []; }); s.moves = 0;
     s.dot = {}; p.pairs.forEach(function (pr, ci) { pr.forEach(function (q) { s.dot[q[0] + "," + q[1]] = ci; }); });
   }
-  function geo() { var cs = Math.floor(540 / s.n); return { cs: cs, x: (W - cs * s.n) / 2, y: 130 }; }
+  function geo() { var cs = Math.floor(500 / s.n); return { cs: cs, x: (W - cs * s.n) / 2, y: 120 }; }
   function owner(r, c) { for (var i = 0; i < s.paths.length; i++) if (s.paths[i].some(function (q) { return q[0] === r && q[1] === c; })) return i; return -1; }
   function complete(ci) { var p = s.paths[ci], pr = s.pairs[ci]; if (p.length < 2) return false; var a = p[0], b = p[p.length - 1]; var isEnd = function (q) { return pr.some(function (e) { return e[0] === q[0] && e[1] === q[1]; }); }; return isEnd(a) && isEnd(b) && (a[0] !== b[0] || a[1] !== b[1]); }
   function checkWin() {

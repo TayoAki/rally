@@ -22,7 +22,7 @@
     s.start = picks.slice(); s.par = picks.length;
     s.flash = s.flash.map(function () { return 0; });
   }
-  function geo() { var cs = Math.floor(520 / s.n); return { cs: cs, x: (W - cs * s.n) / 2, y: 150 }; }
+  function geo() { var cs = Math.floor(480 / s.n); return { cs: cs, x: (W - cs * s.n) / 2, y: 145 }; }
   var RESET = { x: 60, y: 660, w: 220, h: 44 }, QUIT = { x: 320, y: 660, w: 220, h: 44 };
   var game = {
     title: "Lights Out", size: [W, H], bg: ["#141a33", "#090c1a"], accent: "#ffd166",

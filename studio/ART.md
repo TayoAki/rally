@@ -2,7 +2,7 @@
 
 Every game is already playable with built-in vector art. Your art replaces it file by file: drop a file in, I rebuild and republish, and the game uses it automatically. Anything you skip keeps the built-in look, so you can deliver in any order.
 
-**Totals:** 102 thumbnails + 273 in-game files (the card games share one set).
+**Totals:** 102 thumbnails + 276 in-game files (the card games share one set).
 
 ## How to deliver
 
@@ -775,15 +775,15 @@ Guess the word one letter at a time before all your balloons pop. Each round get
 | basket.png | 120x80 | Hot-air basket (the balloons hold it up). |
 
 ### Word Scramble — `word-scramble/`
-Unscramble the letters to find the word before time runs out. Every solve adds seconds to the clock.
+Make as many words as you can from a handful of scrambled letters. Find the full word to unlock the next round.
 
 | File | Size | What to draw |
 |---|---|---|
 | thumbnail.png | 1024x768 | Cover image for the game card. |
-| _(no other art)_ | | This game is pure shapes and colour by design; only the thumbnail is needed. |
+| tile.png | 62x70 | Blank letter tile (the letter is drawn by the game). |
 
 ### Letter Grid — `letter-grid/`
-Find as many words as you can in a 4x4 grid of letters in three minutes. Chain neighbouring letters; longer words score much more.
+Find as many words as you can in a 5x5 grid of letters before the timer runs out. Chain neighbouring letters; longer words score much more.
 
 | File | Size | What to draw |
 |---|---|---|
@@ -812,12 +812,13 @@ Make words from seven letters in a honeycomb. Every word must use the centre let
 | File | Size | What to draw |
 |---|---|---|
 | thumbnail.png | 1024x768 | Cover image for the game card. |
-| _(no other art)_ | | This game is pure shapes and colour by design; only the thumbnail is needed. |
+| hex.png | 104x104 | Honeycomb cell, flat top and bottom (letter drawn by the game). |
+| hex-center.png | 104x104 | Centre honeycomb cell, highlighted. |
 
 ## Strategy & board (11)
 
 ### Four in a Row — `four-in-a-row/`
-Drop discs into the grid and line up four before your opponent. Three computer levels, or play a friend on the same screen.
+Drop discs into the grid and line up four before your opponent. Play the computer or a friend on the same screen.
 
 | File | Size | What to draw |
 |---|---|---|
@@ -825,16 +826,16 @@ Drop discs into the grid and line up four before your opponent. Three computer l
 | disc.png | 72x72 | Disc, tintable (white/grey). |
 
 ### Reversi — `reversi/`
-Outflank your opponent's discs to flip them to your colour. Most discs when the board fills up wins. Three computer levels or two players.
+Outflank your opponent's discs to flip them to your colour. Most discs when the board fills up wins. Play the computer or a friend.
 
 | File | Size | What to draw |
 |---|---|---|
 | thumbnail.png | 1024x768 | Cover image for the game card. |
 | disc.png | 64x64 | Two-sided disc, tintable (white/grey). |
-| board.png | 640x640 | 8x8 green board. |
+| board.png | 548x548 | 8x8 green board, grid edge to edge, with a thin rim. |
 
 ### Checkers — `checkers/`
-Classic checkers with forced captures and kings. Play the computer at three levels or a friend.
+Classic checkers with forced captures and kings. Play the computer or a friend.
 
 | File | Size | What to draw |
 |---|---|---|
@@ -842,10 +843,10 @@ Classic checkers with forced captures and kings. Play the computer at three leve
 | piece-red.png | 64x64 | Red piece, top-down. |
 | piece-black.png | 64x64 | Dark piece, top-down. |
 | king.png | 40x40 | Crown mark placed on kings. |
-| board.png | 640x640 | 8x8 checkerboard. |
+| board.png | 548x548 | 8x8 checkerboard, squares edge to edge, with a thin rim; top-left square light. |
 
 ### Chess — `chess/`
-Full chess with castling, en passant and promotion. Play the computer at three levels or a friend on the same device.
+Full chess with castling, en passant and promotion. Play the computer at two levels or a friend on the same device.
 
 | File | Size | What to draw |
 |---|---|---|
@@ -910,7 +911,7 @@ Nine boards in one. Where you play inside a small board sends your opponent to t
 | _(no other art)_ | | This game is pure shapes and colour by design; only the thumbnail is needed. |
 
 ### Tower Guard — `tower-guard/`
-Build towers along the path to stop 20 waves of invaders. Upgrade wisely, mix arrow, cannon and frost towers, and don't let anything through.
+Build towers along the path to stop 30 waves of invaders. Upgrade wisely, mix arrow, cannon and frost towers, and don't let anything through.
 
 | File | Size | What to draw |
 |---|---|---|
@@ -943,7 +944,7 @@ Classic patience: build the four foundations from Ace to King. Draw 1 or draw 3,
 | _(shared)_ card-front.png | 120x168 | Blank card face with rounded corners — deliver once in `_shared/`. |
 
 ### FreeCell — `freecell/`
-Every deal is solvable. Use four free cells to shuffle cards around and build up the foundations by suit.
+Nearly every deal can be won. Use four free cells to shuffle cards around and build up the foundations by suit.
 
 | File | Size | What to draw |
 |---|---|---|
@@ -1004,7 +1005,7 @@ Leave your zone to draw a trail, then return to claim everything inside it. Cut 
 | File | Size | What to draw |
 |---|---|---|
 | thumbnail.png | 1024x768 | Cover image for the game card. |
-| player.png | 40x40 | Player head, top-down. |
+| player.png | 40x40 | Player block, top-down, white/grey so it can be tinted for rivals. |
 
 ### Cell Eat — `cell-eat/`
 You're a cell in a petri dish full of computer cells. Eat smaller cells to grow, split to catch them, and run from anything bigger.
@@ -1015,12 +1016,12 @@ You're a cell in a petri dish full of computer cells. Eat smaller cells to grow,
 | floor.png | 256x256 | Petri-dish grid tile (tileable). |
 
 ### Tank Arena — `tank-arena/`
-Roll around an arena of computer tanks and shapes. Shoot shapes for XP, level up your stats and become the biggest tank on the board.
+Battle computer tanks in a walled arena. Grab repair kits, survive growing waves and rack up kills.
 
 | File | Size | What to draw |
 |---|---|---|
 | thumbnail.png | 1024x768 | Cover image for the game card. |
-| tank.png | 64x64 | Player tank, top-down, facing RIGHT, tintable. |
+| tank.png | 64x64 | Tank body only (no turret), top-down, facing RIGHT, white/grey so it can be tinted. |
 | floor.png | 256x256 | Arena floor tile (tileable). |
 
 ### Gravity Hole — `gravity-hole/`
@@ -1038,7 +1039,7 @@ You're a hole in the ground. Swallow cones, benches, cars and buildings to grow 
 ## Idle & tycoon (3)
 
 ### Gem Miner — `gem-miner/`
-Tap the rock to mine gems, then hire drills, carts and excavators that mine for you, even while you're away. Dig deeper for rarer gems.
+Tap the rock to mine gems, then hire drills, carts and excavators that mine for you, even while you're away. Prestige to mine faster forever.
 
 | File | Size | What to draw |
 |---|---|---|
@@ -1050,7 +1051,7 @@ Tap the rock to mine gems, then hire drills, carts and excavators that mine for 
 | background.png | 540x720 | Full background, no characters or text. Mine cave. |
 
 ### Tiny Farm — `tiny-farm/`
-Plant crops, wait for them to grow, harvest and sell. Unlock new crops and plots, and hire farmhands to harvest automatically.
+Plant crops, wait for them to grow, harvest and sell. Unlock more plots, and hire farmhands to harvest automatically.
 
 | File | Size | What to draw |
 |---|---|---|
@@ -1064,7 +1065,7 @@ Plant crops, wait for them to grow, harvest and sell. Unlock new crops and plots
 | background.png | 540x720 | Full background, no characters or text. Farmyard. |
 
 ### Lemon Stand — `lemon-stand/`
-Run a lemonade stand. Set the price, buy lemons and sugar, watch the weather and expand to new stands across town.
+Run a lemonade stand. Set the price, keep lemonade stocked, watch the weather and upgrade your stand.
 
 | File | Size | What to draw |
 |---|---|---|

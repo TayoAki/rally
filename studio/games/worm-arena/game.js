@@ -34,6 +34,7 @@
       s.me = worm(0, 0, 110, "You", 12, false); s.worms.push(s.me);
       for (var i = 0; i < 12; i++) spawnBot();
       for (i = 0; i < 700; i++) food();
+      if (K.thumb) [[0, 0, 0.3, 40], [-260, -120, 2.2, 70], [250, 110, -0.6, 55], [180, -170, 3.6, 30]].forEach(function (d, k) { var w = k ? s.worms[k] : s.me; if (k) w.hue = [0, 300, 30, 200][k]; w.x = d[0]; w.y = d[1]; w.a = d[2]; w.len = d[3]; w.pts = []; for (var j = 0; j < d[3]; j++) { var b = d[2] + Math.PI + Math.sin(j * 0.12) * 0.9; w.pts.push([d[0] + Math.cos(b) * j * SEG, d[1] + Math.sin(b) * j * SEG]); } });
     },
     cont: function () { var p = polar(); s.me = worm(p[0] * 0.3, p[1] * 0.3, 110, "You", Math.max(12, Math.floor(s.best / 2)), false); s.worms.push(s.me); s.dead = 0; },
     update: function (dt) {

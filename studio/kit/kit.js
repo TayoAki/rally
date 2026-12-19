@@ -32,7 +32,7 @@
     W: 0, H: 0, t: 0, state: "loading", mode: null, paused: false, best: 0, muted: false,
     keys: {}, ptr: { x: 0, y: 0, down: false }, c: c, thumb: THUMB,
   };
-  window.K = K;
+  window.K = K; K.ctx = c;
 
   /* ---------- math ---------- */
   K.rand = function (a, b) { return b === undefined ? Math.random() * (a || 1) : a + Math.random() * (b - a); };
@@ -126,10 +126,21 @@
     if (o.rot) c.rotate(o.rot);
     if (o.flip) c.scale(-1, 1);
     if (o.alpha != null) c.globalAlpha *= o.alpha;
-    c.drawImage(im, -w / 2, -h / 2, w, h);
+    c.drawImage(o.tint ? tinted(im, key, o.tint) : im, -w / 2, -h / 2, w, h);
     c.restore();
     return true;
   };
+  /* A copy of an image multiplied by a colour (for one piece of art shared by two players), cached per colour. */
+  var tintCache = {};
+  function tinted(im, key, col) {
+    var id = key + "|" + col;
+    if (tintCache[id]) return tintCache[id];
+    var cv = document.createElement("canvas"); cv.width = im.width; cv.height = im.height;
+    var x = cv.getContext("2d"); x.drawImage(im, 0, 0);
+    x.globalCompositeOperation = "multiply"; x.fillStyle = col; x.fillRect(0, 0, cv.width, cv.height);
+    x.globalCompositeOperation = "destination-in"; x.drawImage(im, 0, 0);
+    return (tintCache[id] = cv);
+  }
   /** Full-area background art; false when none. */
   K.bgArt = function (key) {
     var im = assets[key || "background"];

@@ -4,7 +4,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { migrate } from "./db.js";
 import {
   API_URL, SITE_URL, UserError, adminGames, adminOverview, catalog, contact, createExternal, gameDetail, liveGames, markMessage, messages,
-  payouts, publicGame, receiveUpload, recordEvent, reviewQueue, setFeatured, setStatus, versionFile, vote,
+  payouts, publicGame, receiveUpload, recordEvent, reviewQueue, setFeatured, setSource, setStatus, versionFile, vote,
 } from "./games.js";
 import {
   adminCampaigns, adminReport, entrants, joinTournament, mediaKit, promos, purgeOldEntrantEmails, readAsset, recordClick, recordView,
@@ -255,6 +255,7 @@ app.get("/admin/overview", admin(async () => ({
 app.get("/admin/queue", admin(async () => ({ queue: await reviewQueue() })));
 app.get("/admin/games", admin(async () => ({ games: await adminGames() })));
 app.post("/admin/games/:id/feature", admin((req) => setFeatured(String(req.params.id), !!req.body?.featured)));
+app.post("/admin/games/:id/source", admin((req) => setSource(String(req.params.id), String(req.body?.source ?? ""))));
 app.post("/admin/games/:id/:action", admin(async (req) => {
   const map = { approve: "live", reject: "rejected", unlist: "preview", remove: "removed" } as const;
   const status = map[String(req.params.action) as keyof typeof map];

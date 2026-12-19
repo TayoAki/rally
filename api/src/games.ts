@@ -463,3 +463,11 @@ export async function payouts(month: string, revenue: number) {
     }),
   };
 }
+
+/** House-made games are marked 'studio': shown as Rally Originals and kept out of creator payouts. */
+export async function setSource(gameId: string, source: string) {
+  if (!["studio", "creator"].includes(source)) throw new UserError("source must be studio or creator");
+  const rows = await q(`UPDATE games SET source = $2, updated_at = now() WHERE id = $1 RETURNING id`, [gameId, source]);
+  if (!rows.length) throw new UserError("No such game.");
+  return { id: gameId, source };
+}

@@ -98,6 +98,7 @@ export function fromApi(g: ApiGame): Game {
     minutes: g.minutes, multiplayer: g.multiplayer, saves: g.saves,
     input: (g.controls?.length ? g.controls : ["keyboard", "mouse", "touch"]) as Game["input"],
     updatedAt: g.updated_at, createdAt: g.created_at, featured: g.featured, external: g.external, madeWith: g.made_with, blurb: g.description,
+    original: g.source === "studio",
   };
 }
 

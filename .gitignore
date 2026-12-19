@@ -42,3 +42,6 @@ next-env.d.ts
 out-routes
 pub
 preview
+studio/node_modules
+studio/dist
+studio/manifest.localhost.json

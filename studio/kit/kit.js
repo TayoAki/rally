@@ -72,6 +72,14 @@
     c.fillText(s, x, y);
     c.restore();
   };
+  /* Split text into lines no wider than maxW in the given font. */
+  function wrapText(str, maxW, font) {
+    c.save(); c.font = font;
+    var words = String(str).split(" "), lines = [], cur = "";
+    words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur); c.restore(); return lines;
+  }
+  K.wrap = wrapText;
   K.rr = function (x, y, w, h, r, fill, stroke, lw) {
     c.beginPath();
     if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h);
@@ -256,11 +264,12 @@
     }
     veil(0.55);
     var cx = K.W / 2, cy = K.H / 2, size = Math.min(64, (K.W - 40) / Math.max(6, G.title.length) * 1.6);
-    if (!K.spr("logo", cx, cy - 90, Math.min(K.W * 0.8, 420), Math.min(K.W * 0.8, 420) / 2.5)) {
-      K.text(G.title, cx, cy - 70, { size: size, weight: 900, blur: 18 });
+    var howLines = THUMB || !G.how ? [] : wrapText(G.how, K.W - 48, "600 17px " + FONT), lift = Math.max(0, howLines.length - 1) * 22;
+    if (!K.spr("logo", cx, cy - 90 - lift, Math.min(K.W * 0.8, 420), Math.min(K.W * 0.8, 420) / 2.5)) {
+      K.text(G.title, cx, cy - 70 - lift, { size: size, weight: 900, blur: 18 });
     }
     if (THUMB) return;
-    if (G.how) K.text(G.how, cx, cy - 18, { size: 17, weight: 600, color: "rgba(255,255,255,.85)" });
+    howLines.forEach(function (ln, i) { K.text(ln, cx, cy - 18 - lift + i * 22, { size: 17, weight: 600, color: "rgba(255,255,255,.85)" }); });
     var bw = Math.min(260, K.W - 60);
     ui.modes = [];
     if (G.modes && G.modes.length) {
